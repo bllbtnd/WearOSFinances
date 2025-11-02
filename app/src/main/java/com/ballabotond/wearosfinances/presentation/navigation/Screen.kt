@@ -7,10 +7,9 @@ sealed class Screen(val route: String) {
     object AccountDetail : Screen("account_detail/{accountId}") {
         fun createRoute(accountId: Long) = "account_detail/$accountId"
     }
-    object AddTransaction : Screen("add_transaction/{accountId}") {
-        fun createRoute(accountId: Long) = "add_transaction/$accountId"
+    object AddTransaction : Screen("add_transaction?accountId={accountId}") {
+        fun createRoute(accountId: Long?) = "add_transaction?accountId=${accountId?.toString() ?: "null"}"
     }
     object Transfer : Screen("transfer")
-    object QuickTransaction : Screen("quick_transaction")
     object Settings : Screen("settings")
 }

@@ -1,13 +1,17 @@
 package com.ballabotond.wearosfinances.presentation.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -15,17 +19,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.ballabotond.wearosfinances.presentation.viewmodel.FinanceViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun AddAccountScreen(
     viewModel: FinanceViewModel,
     onNavigateBack: () -> Unit
 ) {
+    val currency by viewModel.currency.collectAsState()
     var name by remember { mutableStateOf("") }
-    var initialBalance by remember { mutableStateOf("0") }
+    var balance by remember { mutableStateOf(0.0) }
     var selectedColorIndex by remember { mutableStateOf(0) }
     var showNameInput by remember { mutableStateOf(false) }
     val listState = rememberScalingLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val focusRequester = remember { FocusRequester() }
+    var lastScrollTime by remember { mutableStateOf(0L) }
+    var scrollVelocity by remember { mutableStateOf(1.0) }
     
     val colors = listOf(
         0xFF4CAF50 to "Green",
@@ -149,7 +159,35 @@ fun AddAccountScreen(
             positionIndicator = { PositionIndicator(scalingLazyListState = listState) }
         ) {
             ScalingLazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onRotaryScrollEvent {
+                        coroutineScope.launch {
+                            val currentTime = System.currentTimeMillis()
+                            val timeDiff = currentTime - lastScrollTime
+                            
+                            // Increase velocity if scrolling continuously (within 150ms)
+                            scrollVelocity = if (timeDiff < 150) {
+                                (scrollVelocity * 1.3).coerceAtMost(1000.0)
+                            } else {
+                                1.0
+                            }
+                            
+                            lastScrollTime = currentTime
+                            val delta = it.verticalScrollPixels
+                            val increment = scrollVelocity.toInt().coerceAtLeast(1)
+                            
+                            if (delta > 0) {
+                                balance = (balance + increment).coerceAtMost(999999.0)
+                            } else if (delta < 0) {
+                                balance = (balance - increment).coerceAtLeast(0.0)
+                            }
+                            listState.scrollToItem(2) // Keep balance visible
+                        }
+                        true
+                    }
+                    .focusRequester(focusRequester)
+                    .focusable(),
                 state = listState,
                 contentPadding = PaddingValues(
                     top = 32.dp,
@@ -161,6 +199,10 @@ fun AddAccountScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 item {
+                    LaunchedEffect(Unit) {
+                        focusRequester.requestFocus()
+                    }
+                    
                     Text(
                         text = "Add Account",
                         style = MaterialTheme.typography.title3,
@@ -199,16 +241,10 @@ fun AddAccountScreen(
                     )
                 }
                 
-                // Initial balance
+                // Initial balance with rotary scroll
                 item {
                     Chip(
-                        onClick = {
-                            val current = initialBalance.toDoubleOrNull() ?: 0.0
-                            val amounts = listOf(0.0, 10.0, 50.0, 100.0, 500.0, 1000.0)
-                            val currentIndex = amounts.indexOf(current)
-                            val nextIndex = (currentIndex + 1) % amounts.size
-                            initialBalance = amounts[nextIndex].toString()
-                        },
+                        onClick = { },
                         label = {
                             Column {
                                 Text(
@@ -216,8 +252,9 @@ fun AddAccountScreen(
                                     style = MaterialTheme.typography.caption2
                                 )
                                 Text(
-                                    text = "$$initialBalance",
-                                    fontWeight = FontWeight.Medium
+                                    text = "${currency.symbol}${String.format("%.0f", balance)}",
+                                    fontWeight = FontWeight.Medium,
+                                    style = MaterialTheme.typography.title2
                                 )
                             }
                         },
@@ -264,7 +301,7 @@ fun AddAccountScreen(
                             if (name.isNotEmpty()) {
                                 viewModel.addAccount(
                                     name = name,
-                                    initialBalance = initialBalance.toDoubleOrNull() ?: 0.0,
+                                    initialBalance = balance,
                                     color = colors[selectedColorIndex].first
                                 )
                                 onNavigateBack()

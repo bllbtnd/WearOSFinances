@@ -25,6 +25,7 @@ fun AccountDetailScreen(
     val account by viewModel.getAccountById(accountId).collectAsState(initial = null)
     val transactions by viewModel.getTransactionsByAccount(accountId).collectAsState(initial = emptyList())
     val balances by viewModel.accountBalances.collectAsState()
+    val currency by viewModel.currency.collectAsState()
     val listState = rememberScalingLazyListState()
     
     val dateFormat = remember { SimpleDateFormat("MMM dd, HH:mm", Locale.getDefault()) }
@@ -74,7 +75,7 @@ fun AccountDetailScreen(
                             )
                         }
                         Text(
-                            text = "$${String.format("%.2f", balance)}",
+                            text = "${currency.symbol}${String.format("%.2f", balance)}",
                             style = MaterialTheme.typography.title2,
                             color = MaterialTheme.colors.primary,
                             fontWeight = FontWeight.Bold
@@ -168,7 +169,7 @@ fun AccountDetailScreen(
                                 )
                             }
                             Text(
-                                text = "$prefix$${String.format("%.2f", transaction.amount)}",
+                                text = "$prefix${currency.symbol}${String.format("%.2f", transaction.amount)}",
                                 style = MaterialTheme.typography.caption1,
                                 color = amountColor,
                                 fontWeight = FontWeight.Medium

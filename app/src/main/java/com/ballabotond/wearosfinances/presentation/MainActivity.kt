@@ -55,7 +55,7 @@ fun FinancesApp(viewModel: FinanceViewModel) {
                         navController.navigate(Screen.Transfer.route)
                     },
                     onNavigateToQuickTransaction = {
-                        navController.navigate(Screen.QuickTransaction.route)
+                        navController.navigate(Screen.AddTransaction.createRoute(null))
                     },
                     onNavigateToSettings = {
                         navController.navigate(Screen.Settings.route)
@@ -106,9 +106,14 @@ fun FinancesApp(viewModel: FinanceViewModel) {
             
             composable(
                 route = Screen.AddTransaction.route,
-                arguments = listOf(navArgument("accountId") { type = NavType.LongType })
+                arguments = listOf(navArgument("accountId") { 
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                })
             ) { backStackEntry ->
-                val accountId = backStackEntry.arguments?.getLong("accountId") ?: return@composable
+                val accountIdStr = backStackEntry.arguments?.getString("accountId")
+                val accountId = if (accountIdStr == "null" || accountIdStr == null) null else accountIdStr.toLongOrNull()
                 AddTransactionScreen(
                     accountId = accountId,
                     viewModel = viewModel,
@@ -120,15 +125,6 @@ fun FinancesApp(viewModel: FinanceViewModel) {
             
             composable(Screen.Transfer.route) {
                 TransferScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = {
-                        navController.popBackStack()
-                    }
-                )
-            }
-            
-            composable(Screen.QuickTransaction.route) {
-                QuickTransactionScreen(
                     viewModel = viewModel,
                     onNavigateBack = {
                         navController.popBackStack()

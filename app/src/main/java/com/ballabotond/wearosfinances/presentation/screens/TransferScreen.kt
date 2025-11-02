@@ -1,16 +1,21 @@
 package com.ballabotond.wearosfinances.presentation.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material.*
 import com.ballabotond.wearosfinances.presentation.viewmodel.FinanceViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun TransferScreen(
@@ -19,12 +24,17 @@ fun TransferScreen(
 ) {
     val accounts by viewModel.accounts.collectAsState(initial = emptyList())
     val balances by viewModel.accountBalances.collectAsState()
+    val currency by viewModel.currency.collectAsState()
     
     var fromAccountIndex by remember { mutableStateOf(0) }
     var toAccountIndex by remember { mutableStateOf(0) }
-    var amount by remember { mutableStateOf("10") }
+    var amount by remember { mutableStateOf(10.0) }
     var description by remember { mutableStateOf("Transfer") }
     val listState = rememberScalingLazyListState()
+    val focusRequester = remember { FocusRequester() }
+    val coroutineScope = rememberCoroutineScope()
+    var lastScrollTime by remember { mutableStateOf(0L) }
+    var scrollVelocity by remember { mutableStateOf(1.0) }
     
     // Ensure toAccount is different from fromAccount
     LaunchedEffect(fromAccountIndex) {
@@ -33,12 +43,44 @@ fun TransferScreen(
         }
     }
     
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+    
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+    
     Scaffold(
         timeText = { TimeText() },
         positionIndicator = { PositionIndicator(scalingLazyListState = listState) }
     ) {
         ScalingLazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .onRotaryScrollEvent {
+                    coroutineScope.launch {
+                        val currentTime = System.currentTimeMillis()
+                        val timeDiff = currentTime - lastScrollTime
+                        
+                        // Increase velocity if scrolling continuously (within 150ms)
+                        scrollVelocity = if (timeDiff < 150) {
+                            (scrollVelocity * 1.3).coerceAtMost(1000.0)
+                        } else {
+                            1.0
+                        }
+                        
+                        lastScrollTime = currentTime
+                        val increment = scrollVelocity.toInt().coerceAtLeast(1)
+                        
+                        amount = (amount + if (it.verticalScrollPixels > 0) increment else -increment)
+                            .coerceIn(0.0, 999999.0)
+                        listState.scrollToItem(2) // Keep amount selector visible
+                    }
+                    true
+                }
+                .focusRequester(focusRequester)
+                .focusable(),
             state = listState,
             contentPadding = PaddingValues(
                 top = 32.dp,
@@ -99,7 +141,7 @@ fun TransferScreen(
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    text = "$${String.format("%.2f", balances[accounts[fromAccountIndex].id] ?: 0.0)}",
+                                    text = "${currency.symbol}${String.format("%.2f", balances[accounts[fromAccountIndex].id] ?: 0.0)}",
                                     style = MaterialTheme.typography.caption3,
                                     color = MaterialTheme.colors.onSurfaceVariant
                                 )
@@ -122,13 +164,7 @@ fun TransferScreen(
                 // Amount selector
                 item {
                     Chip(
-                        onClick = {
-                            val current = amount.toDoubleOrNull() ?: 10.0
-                            val amounts = listOf(5.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0)
-                            val currentIndex = amounts.indexOfFirst { it >= current }
-                            val nextIndex = if (currentIndex == -1 || currentIndex == amounts.size - 1) 0 else currentIndex + 1
-                            amount = amounts[nextIndex].toString()
-                        },
+                        onClick = { },
                         label = {
                             Column {
                                 Text(
@@ -136,8 +172,9 @@ fun TransferScreen(
                                     style = MaterialTheme.typography.caption2
                                 )
                                 Text(
-                                    text = "$$amount",
-                                    fontWeight = FontWeight.Medium
+                                    text = "${currency.symbol}${String.format("%.0f", amount)}",
+                                    fontWeight = FontWeight.Medium,
+                                    style = MaterialTheme.typography.title2
                                 )
                             }
                         },
@@ -164,7 +201,7 @@ fun TransferScreen(
                                     fontWeight = FontWeight.Medium
                                 )
                                 Text(
-                                    text = "$${String.format("%.2f", balances[accounts[toAccountIndex].id] ?: 0.0)}",
+                                    text = "${currency.symbol}${String.format("%.2f", balances[accounts[toAccountIndex].id] ?: 0.0)}",
                                     style = MaterialTheme.typography.caption3,
                                     color = MaterialTheme.colors.onSurfaceVariant
                                 )
@@ -188,12 +225,11 @@ fun TransferScreen(
                 item {
                     Chip(
                         onClick = {
-                            val amountValue = amount.toDoubleOrNull() ?: 0.0
-                            if (amountValue > 0 && fromAccountIndex != toAccountIndex) {
+                            if (amount > 0 && fromAccountIndex != toAccountIndex) {
                                 viewModel.transferMoney(
                                     fromAccountId = accounts[fromAccountIndex].id,
                                     toAccountId = accounts[toAccountIndex].id,
-                                    amount = amountValue,
+                                    amount = amount,
                                     description = description
                                 )
                                 onNavigateBack()
@@ -207,7 +243,7 @@ fun TransferScreen(
                             )
                         },
                         colors = ChipDefaults.primaryChipColors(),
-                        enabled = (amount.toDoubleOrNull() ?: 0.0) > 0 && fromAccountIndex != toAccountIndex
+                        enabled = amount > 0 && fromAccountIndex != toAccountIndex
                     )
                 }
                 

@@ -22,6 +22,7 @@ fun AccountsScreen(
 ) {
     val accounts by viewModel.accounts.collectAsState(initial = emptyList())
     val balances by viewModel.accountBalances.collectAsState()
+    val currency by viewModel.currency.collectAsState()
     val listState = rememberScalingLazyListState()
     
     Scaffold(
@@ -74,7 +75,7 @@ fun AccountsScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "$${String.format("%.2f", balance)}",
+                                    text = "${currency.symbol}${String.format("%.2f", balance)}",
                                     style = MaterialTheme.typography.caption2,
                                     color = MaterialTheme.colors.onSurfaceVariant
                                 )
