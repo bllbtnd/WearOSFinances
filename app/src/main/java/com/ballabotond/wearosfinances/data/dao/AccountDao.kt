@@ -15,6 +15,12 @@ interface AccountDao {
     @Query("SELECT * FROM accounts WHERE id = :accountId")
     fun getAccountByIdFlow(accountId: Long): Flow<Account?>
     
+    @Query("SELECT * FROM accounts WHERE isMainAccount = 1 LIMIT 1")
+    fun getMainAccount(): Flow<Account?>
+    
+    @Query("SELECT * FROM accounts WHERE isMainAccount = 1 LIMIT 1")
+    suspend fun getMainAccountSync(): Account?
+    
     @Insert
     suspend fun insertAccount(account: Account): Long
     
@@ -26,4 +32,7 @@ interface AccountDao {
     
     @Query("DELETE FROM accounts WHERE id = :accountId")
     suspend fun deleteAccountById(accountId: Long)
+    
+    @Query("UPDATE accounts SET isMainAccount = 0")
+    suspend fun clearMainAccount()
 }

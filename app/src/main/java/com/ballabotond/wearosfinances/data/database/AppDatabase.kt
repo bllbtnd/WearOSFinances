@@ -12,7 +12,7 @@ import com.ballabotond.wearosfinances.data.model.Transaction
 
 @Database(
     entities = [Account::class, Transaction::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -30,7 +30,9 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "finance_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration() // For development, recreate DB on schema changes
+                    .build()
                 INSTANCE = instance
                 instance
             }

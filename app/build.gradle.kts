@@ -73,6 +73,9 @@ dependencies {
     implementation(libs.navigation.compose)
     implementation(libs.wear.compose.navigation)
     
+    // DataStore
+    implementation(libs.datastore.preferences)
+    
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.ui.test.junit4)
     debugImplementation(libs.ui.tooling)

@@ -19,9 +19,21 @@ class FinanceRepository(
     
     fun getAccountByIdFlow(accountId: Long): Flow<Account?> = accountDao.getAccountByIdFlow(accountId)
     
+    fun getMainAccount(): Flow<Account?> = accountDao.getMainAccount()
+    
+    suspend fun getMainAccountSync(): Account? = accountDao.getMainAccountSync()
+    
     suspend fun insertAccount(account: Account): Long = accountDao.insertAccount(account)
     
     suspend fun updateAccount(account: Account) = accountDao.updateAccount(account)
+    
+    suspend fun setMainAccount(accountId: Long) {
+        accountDao.clearMainAccount()
+        val account = accountDao.getAccountById(accountId)
+        account?.let {
+            accountDao.updateAccount(it.copy(isMainAccount = true))
+        }
+    }
     
     suspend fun deleteAccount(account: Account) = accountDao.deleteAccount(account)
     

@@ -53,6 +53,12 @@ fun FinancesApp(viewModel: FinanceViewModel) {
                     },
                     onNavigateToTransfer = {
                         navController.navigate(Screen.Transfer.route)
+                    },
+                    onNavigateToQuickTransaction = {
+                        navController.navigate(Screen.QuickTransaction.route)
+                    },
+                    onNavigateToSettings = {
+                        navController.navigate(Screen.Settings.route)
                     }
                 )
             }
@@ -114,6 +120,24 @@ fun FinancesApp(viewModel: FinanceViewModel) {
             
             composable(Screen.Transfer.route) {
                 TransferScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+            
+            composable(Screen.QuickTransaction.route) {
+                QuickTransactionScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+            
+            composable(Screen.Settings.route) {
+                SettingsScreen(
                     viewModel = viewModel,
                     onNavigateBack = {
                         navController.popBackStack()

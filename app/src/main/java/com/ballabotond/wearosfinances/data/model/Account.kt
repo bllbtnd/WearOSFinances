@@ -10,5 +10,6 @@ data class Account(
     val name: String,
     val initialBalance: Double = 0.0,
     val color: Long = 0xFF4CAF50, // Default green color
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val isMainAccount: Boolean = false
 )

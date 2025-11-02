@@ -17,10 +17,14 @@ import com.ballabotond.wearosfinances.presentation.viewmodel.TimePeriod
 fun HomeScreen(
     viewModel: FinanceViewModel,
     onNavigateToAccounts: () -> Unit,
-    onNavigateToTransfer: () -> Unit
+    onNavigateToTransfer: () -> Unit,
+    onNavigateToQuickTransaction: () -> Unit,
+    onNavigateToSettings: () -> Unit
 ) {
     val stats by viewModel.financeStats.collectAsState()
     val selectedPeriod by viewModel.selectedTimePeriod.collectAsState()
+    val mainAccount by viewModel.mainAccount.collectAsState(initial = null)
+    val currency by viewModel.currency.collectAsState()
     val listState = rememberScalingLazyListState()
     
     Scaffold(
@@ -39,6 +43,29 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Quick Add Button - First item, no scrolling needed
+            item {
+                Chip(
+                    onClick = onNavigateToQuickTransaction,
+                    label = {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "Quick Add",
+                                fontWeight = FontWeight.Bold
+                            )
+                            if (mainAccount != null) {
+                                Text(
+                                    text = mainAccount!!.name,
+                                    style = MaterialTheme.typography.caption3,
+                                    color = MaterialTheme.colors.onPrimary.copy(alpha = 0.8f)
+                                )
+                            }
+                        }
+                    },
+                    colors = ChipDefaults.primaryChipColors()
+                )
+            }
+            
             // Net Worth
             item {
                 Column(
@@ -51,7 +78,7 @@ fun HomeScreen(
                         color = MaterialTheme.colors.onSurfaceVariant
                     )
                     Text(
-                        text = "$${String.format("%.2f", stats.netWorth)}",
+                        text = "${currency.symbol}${String.format("%.2f", stats.netWorth)}",
                         style = MaterialTheme.typography.title1,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colors.primary
@@ -103,7 +130,7 @@ fun HomeScreen(
                             color = MaterialTheme.colors.onSurfaceVariant
                         )
                         Text(
-                            text = "+$${String.format("%.2f", stats.income)}",
+                            text = "+${currency.symbol}${String.format("%.2f", stats.income)}",
                             style = MaterialTheme.typography.title3,
                             color = Color(0xFF4CAF50),
                             fontWeight = FontWeight.Medium
@@ -129,7 +156,7 @@ fun HomeScreen(
                             color = MaterialTheme.colors.onSurfaceVariant
                         )
                         Text(
-                            text = "-$${String.format("%.2f", stats.expenses)}",
+                            text = "-${currency.symbol}${String.format("%.2f", stats.expenses)}",
                             style = MaterialTheme.typography.title3,
                             color = Color(0xFFF44336),
                             fontWeight = FontWeight.Medium
@@ -149,7 +176,7 @@ fun HomeScreen(
                             textAlign = TextAlign.Center
                         )
                     },
-                    colors = ChipDefaults.primaryChipColors()
+                    colors = ChipDefaults.secondaryChipColors()
                 )
             }
             
@@ -159,6 +186,20 @@ fun HomeScreen(
                     label = {
                         Text(
                             text = "Transfer",
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
+                        )
+                    },
+                    colors = ChipDefaults.secondaryChipColors()
+                )
+            }
+            
+            item {
+                Chip(
+                    onClick = onNavigateToSettings,
+                    label = {
+                        Text(
+                            text = "Settings",
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center
                         )

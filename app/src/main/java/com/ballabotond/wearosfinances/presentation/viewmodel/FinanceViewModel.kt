@@ -5,8 +5,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ballabotond.wearosfinances.data.database.AppDatabase
 import com.ballabotond.wearosfinances.data.model.Account
+import com.ballabotond.wearosfinances.data.model.Currency
 import com.ballabotond.wearosfinances.data.model.Transaction
 import com.ballabotond.wearosfinances.data.model.TransactionType
+import com.ballabotond.wearosfinances.data.preferences.PreferencesManager
 import com.ballabotond.wearosfinances.data.repository.FinanceRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -29,9 +31,23 @@ class FinanceViewModel(application: Application) : AndroidViewModel(application)
         database.accountDao(),
         database.transactionDao()
     )
+    private val preferencesManager = PreferencesManager(application)
     
     // Accounts
     val accounts: Flow<List<Account>> = repository.getAllAccounts()
+    
+    // Main account
+    val mainAccount: Flow<Account?> = repository.getMainAccount()
+    
+    // Currency
+    val currencyCode: Flow<String> = preferencesManager.currencyCode
+    val currency: StateFlow<Currency> = currencyCode.map { code ->
+        Currency.findByCode(code)
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = Currency.findByCode("USD")
+    )
     
     // Current time period selection
     private val _selectedTimePeriod = MutableStateFlow(TimePeriod.DAY)
@@ -117,6 +133,12 @@ class FinanceViewModel(application: Application) : AndroidViewModel(application)
         }
     }
     
+    fun setMainAccount(accountId: Long) {
+        viewModelScope.launch {
+            repository.setMainAccount(accountId)
+        }
+    }
+    
     fun getAccountById(accountId: Long): Flow<Account?> {
         return repository.getAccountByIdFlow(accountId)
     }
@@ -163,6 +185,13 @@ class FinanceViewModel(application: Application) : AndroidViewModel(application)
     fun deleteTransaction(transaction: Transaction) {
         viewModelScope.launch {
             repository.deleteTransaction(transaction)
+        }
+    }
+    
+    // Settings
+    fun setCurrency(currencyCode: String) {
+        viewModelScope.launch {
+            preferencesManager.setCurrencyCode(currencyCode)
         }
     }
 }

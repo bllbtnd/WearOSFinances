@@ -97,6 +97,27 @@ fun AccountDetailScreen(
                     )
                 }
                 
+                // Set as main account button
+                item {
+                    Chip(
+                        onClick = { 
+                            viewModel.setMainAccount(accountId)
+                        },
+                        label = {
+                            Text(
+                                text = if (acc.isMainAccount) "★ Main Account" else "Set as Main",
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center
+                            )
+                        },
+                        colors = if (acc.isMainAccount) 
+                            ChipDefaults.primaryChipColors() 
+                        else 
+                            ChipDefaults.secondaryChipColors(),
+                        enabled = !acc.isMainAccount
+                    )
+                }
+                
                 // Transactions header
                 if (transactions.isNotEmpty()) {
                     item {
