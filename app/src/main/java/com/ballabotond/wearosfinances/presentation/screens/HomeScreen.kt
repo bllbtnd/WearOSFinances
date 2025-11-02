@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.wear.compose.material.*
 import com.ballabotond.wearosfinances.presentation.viewmodel.FinanceViewModel
 import com.ballabotond.wearosfinances.presentation.viewmodel.TimePeriod
@@ -48,19 +49,13 @@ fun HomeScreen(
                 Chip(
                     onClick = onNavigateToQuickTransaction,
                     label = {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = "Quick Add",
-                                fontWeight = FontWeight.Bold
-                            )
-                            if (mainAccount != null) {
-                                Text(
-                                    text = mainAccount!!.name,
-                                    style = MaterialTheme.typography.caption3,
-                                    color = MaterialTheme.colors.onPrimary.copy(alpha = 0.8f)
-                                )
-                            }
-                        }
+                        Text(
+                            text = "+",
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center
+                        )
                     },
                     colors = ChipDefaults.primaryChipColors()
                 )
