@@ -6,18 +6,18 @@ import androidx.wear.compose.material.Colors
 import androidx.wear.compose.material.MaterialTheme
 
 private val wearColorPalette: Colors = Colors(
-    primary = Color(0xFF4CAF50),
-    primaryVariant = Color(0xFF388E3C),
-    secondary = Color(0xFF2196F3),
-    secondaryVariant = Color(0xFF1976D2),
+    primary = Color(0xFF00C853), // Vibrant green
+    primaryVariant = Color(0xFF00E676),
+    secondary = Color(0xFF448AFF), // Bright blue
+    secondaryVariant = Color(0xFF2979FF),
     background = Color(0xFF000000),
-    surface = Color(0xFF1E1E1E),
-    error = Color(0xFFF44336),
-    onPrimary = Color.White,
+    surface = Color(0xFF1A1A1A),
+    error = Color(0xFFFF5252),
+    onPrimary = Color(0xFF000000), // Black text on green for better contrast
     onSecondary = Color.White,
-    onBackground = Color.White,
-    onSurface = Color.White,
-    onSurfaceVariant = Color(0xFFB0B0B0),
+    onBackground = Color(0xFFE0E0E0),
+    onSurface = Color(0xFFE0E0E0),
+    onSurfaceVariant = Color(0xFF9E9E9E),
     onError = Color.White
 )
 
